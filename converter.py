@@ -22,13 +22,7 @@ with st.sidebar:
   auth_token = st.text_input(
       "Bearer Token (without 'Bearer ' prefix)", type="password"
   )
-  extra_header_name = st.text_input(
-      "Extra Header Name (Optional)",
-      placeholder="e.g., Ocp-Apim-Subscription-Key",
-  )
-  extra_header_val = st.text_input(
-      "Extra Header Value (Optional)", type="password"
-  )
+  
   country = st.text_input("Country", value="Angola")
   apply_default_filter = st.checkbox(
       "Filter by Availability Status (At stock mini, Missing, OK)",
