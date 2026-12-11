@@ -4,7 +4,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-CACHE_FILE = "scep_materials_cache.parquet"
+CACHE_FILE = "SCEF_materials_cache.parquet"
 DEFAULT_URL = "https://azrpscefappgwweb.scef.iasp.tgscloud.net/api/v1/material/availability-on-stock"
 
 st.set_page_config(page_title="SCEP Material Overview", layout="wide")
