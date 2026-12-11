@@ -4,6 +4,12 @@ import pandas as pd
 import requests
 import streamlit as st
 
+active_tab = st.segmented_control(
+    "Navigation Tabs",
+    ["Material Overview", "MRP Review"],
+    default="Material Overview"
+)
+
 CACHE_FILE = "SCEF_materials_cache.parquet"
 DEFAULT_URL = "https://azrpscefappgwweb.scef.iasp.tgscloud.net/api/v1/material/availability-on-stock"
 
