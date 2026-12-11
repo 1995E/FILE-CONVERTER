@@ -41,6 +41,14 @@ with st.sidebar:
       value=500,
       step=100,
   )
+  max_pages = st.number_input(
+      "Max Pages to Load (0 = All pages)",
+      min_value=0,
+      max_value=10000,
+      value=5,
+      step=1,
+      help="Set to 0 to download everything, or set a page limit for quick testing.",
+  )
   delay_sec = st.slider(
       "Delay between calls (sec)", 0.1, 2.0, 0.3
   )
@@ -56,6 +64,7 @@ def fetch_all_materials(
     country_name,
     use_status_filter,
     page_size,
+    page_limit,
     delay,
 ):
   headers = {
@@ -83,12 +92,18 @@ def fetch_all_materials(
 
   all_records = []
   offset = 0
-  estimated_total = 261770
+  pages_fetched = 0
+  estimated_total = (
+      page_limit * page_size if page_limit > 0 else 261770
+  )
 
   progress_bar = st.progress(0)
   status_text = st.empty()
 
   while True:
+    if page_limit > 0 and pages_fetched >= page_limit:
+      break
+
     payload = {
         "apiName": None,
         "count": page_size,
@@ -121,11 +136,13 @@ def fetch_all_materials(
       break
 
     all_records.extend(items)
+    pages_fetched += 1
 
     progress = min(len(all_records) / max(estimated_total, 1), 0.99)
     progress_bar.progress(progress)
+    limit_label = f"/{page_limit}" if page_limit > 0 else ""
     status_text.text(
-        f"Fetched {len(all_records):,} rows (Offset: {offset:,})..."
+        f"Page {pages_fetched}{limit_label} | Fetched {len(all_records):,} rows (Offset: {offset:,})..."
     )
 
     if len(items) < page_size:
@@ -135,7 +152,9 @@ def fetch_all_materials(
     time.sleep(delay)
 
   progress_bar.progress(1.0)
-  status_text.success(f"Completed! Downloaded {len(all_records):,} records.")
+  status_text.success(
+      f"Completed! Downloaded {len(all_records):,} records across {pages_fetched} page(s)."
+  )
   return pd.DataFrame(all_records)
 
 
@@ -154,6 +173,7 @@ if force_refresh:
           country,
           apply_default_filter,
           batch_size,
+          max_pages,
           delay_sec,
       )
       df.to_parquet(CACHE_FILE, index=False)
