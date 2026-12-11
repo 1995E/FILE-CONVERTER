@@ -7,8 +7,8 @@ import streamlit as st
 CACHE_FILE = "SCEF_materials_cache.parquet"
 DEFAULT_URL = "https://azrpscefappgwweb.scef.iasp.tgscloud.net/api/v1/material/availability-on-stock"
 
-st.set_page_config(page_title="SCEP Material Overview", layout="wide")
-st.title("SCEP Material Overview Extractor")
+st.set_page_config(page_title="SCEF Material Overview", layout="wide")
+st.title("SCEF Material Overview Extractor")
 
 # --- Sidebar: Configuration & Auth ---
 with st.sidebar:
