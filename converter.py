@@ -218,7 +218,8 @@ if active_tab == "Material Overview":
 elif active_tab == "MRP Review":
     
     CACHE_FILE = "scep_planned_orders_cache.parquet"
-    DEFAULT_URL = "https://tgscloud.net"  # Replace with exact URL from DevTools Network tab
+    DEFAULT_URL = "https://azrpscefappgwweb.scef.iasp.tgscloud.net/api/v1/mrp/list"  # Replace with exact URL from DevTools Network tab
+    DEFAULT_ORIGIN_URL = "https://azrpscefappgwst.scef.iasp.tgscloud.net"
     
     st.set_page_config(page_title="SCEP Planned Orders Extractor", layout="wide")
     st.title("SCEP Planned Orders Extractor")
@@ -233,7 +234,7 @@ elif active_tab == "MRP Review":
       )
       origin_url = st.text_input(
           "Origin / Portal URL (from Request Headers)",
-          value="https://azrpscefappgwweb.scef.iasp.tgscloud.net",
+          value= DEFAULT_ORIGIN_URL,
       )
       auth_token = st.text_input(
           "Bearer Token (without 'Bearer ' prefix)", type="password"
