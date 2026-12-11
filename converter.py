@@ -212,6 +212,6 @@ if active_tab == "Material Overview":
       st.info(
           "No local data found. Paste your fresh Bearer Token in the sidebar and click **Fetch Fresh Data from Portal**."
       )
-    elif active_tab == "SCRAP OVERVIEW":
-        st.title("SCEF Material Overview Extractor")
+elif active_tab == "MRP Review":
+    st.title("SCEF Material Overview Extractor")
     
