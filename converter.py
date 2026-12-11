@@ -30,9 +30,9 @@ with st.sidebar:
       "Extra Header Value (Optional)", type="password"
   )
   country = st.text_input("Country", value="Angola")
-  apply_default_filter = st.checkbox(
+  "apply_default_filter = st.checkbox(
       "Filter by Availability Status (At stock mini, Missing, OK)",
-      value=False,
+      "value=False,
   )
   batch_size = st.number_input(
       "Rows per API Call (count)",
