@@ -48,7 +48,7 @@ if active_tab == "Material Overview":
       batch_size = st.number_input(
           "Rows per API Call (count)",
           min_value=25,
-          max_value=5000,
+          max_value=300000,
           value=500,
           step=100,
       )
