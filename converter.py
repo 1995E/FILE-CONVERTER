@@ -13,6 +13,8 @@ active_tab = st.segmented_control(
 if active_tab == "Material Overview":
     CACHE_FILE = "SCEF_materials_cache.parquet"
     DEFAULT_URL = "https://azrpscefappgwweb.scef.iasp.tgscloud.net/api/v1/material/availability-on-stock"
+    D_origin_url = "https://azrpscefappgwst.scef.iasp.tgscloud.net"
+
     
     st.set_page_config(page_title="SCEF Material Overview", layout="wide")
     st.title("SCEF Material Overview Extractor")
@@ -21,11 +23,12 @@ if active_tab == "Material Overview":
     with st.sidebar:
       st.header("API Configuration")
       api_url = st.text_input("API Endpoint URL", value=DEFAULT_URL)
-      origin_url = st.text_input(
-          "Origin / Portal URL (from Request Headers)",
-          value="https://azrpscefappgwweb.scef.iasp.tgscloud.net",
-          help="Check the 'Origin' header in DevTools and paste it here if different.",
-      )
+      origin_url = st.text_input("Origin URL", value=D_origin_url)
+      #origin_url = st.text_input(
+          #"Origin / Portal URL (from Request Headers)",
+          #value="https://azrpscefappgwweb.scef.iasp.tgscloud.net",
+          #help="Check the 'Origin' header in DevTools and paste it here if different.",
+      #)
       auth_token = st.text_input(
           "Bearer Token (without 'Bearer ' prefix)", type="password"
       )
