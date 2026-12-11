@@ -1,4 +1,11 @@
 ﻿streamlit
-os
 time
 requests
+pandas
+plotly
+matplotlib
+seaborn
+numpy
+openpyxl
+Python-IO
+Python-os
