@@ -7,5 +7,4 @@ seaborn
 numpy
 openpyxl
 Python-IO
-Python-os
-Python-time
+os-sys
