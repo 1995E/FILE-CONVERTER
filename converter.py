@@ -2,7 +2,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-
+st.sidebar("hello")
 @st.cache_data(ttl=3600)
 def fetch_scep_data(api_url, bearer_token):
   headers = {
