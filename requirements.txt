@@ -8,3 +8,4 @@ numpy
 openpyxl
 Python-IO
 os-sys
+sqlalchemy
