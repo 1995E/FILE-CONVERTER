@@ -24,10 +24,7 @@ with st.sidebar:
   )
   
   country = st.text_input("Country", value="Angola")
-  apply_default_filter = st.checkbox(
-      "Filter by Availability Status (At stock mini, Missing, OK)",
-      value=False,
-  )
+
   batch_size = st.number_input(
       "Rows per API Call (count)",
       min_value=25,
@@ -162,10 +159,7 @@ if force_refresh:
           api_url,
           origin_url,
           auth_token,
-          extra_header_name,
-          extra_header_val,
           country,
-          apply_default_filter,
           batch_size,
           max_pages,
           delay_sec,
