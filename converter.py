@@ -1,4 +1,3 @@
-import math
 import os
 import time
 import pandas as pd
@@ -15,40 +14,64 @@ st.title("SCEP Material Overview Extractor")
 with st.sidebar:
   st.header("API Configuration")
   api_url = st.text_input("API Endpoint URL", value=DEFAULT_URL)
+  origin_url = st.text_input(
+      "Origin / Portal URL (from Request Headers)",
+      value="https://azrpscefappgwweb.scef.iasp.tgscloud.net",
+      help="Check the 'Origin' header in DevTools and paste it here if different.",
+  )
   auth_token = st.text_input(
       "Bearer Token (without 'Bearer ' prefix)", type="password"
+  )
+  extra_header_name = st.text_input(
+      "Extra Header Name (Optional)",
+      placeholder="e.g., Ocp-Apim-Subscription-Key",
+  )
+  extra_header_val = st.text_input(
+      "Extra Header Value (Optional)", type="password"
   )
   country = st.text_input("Country", value="Angola")
   apply_default_filter = st.checkbox(
       "Filter by Availability Status (At stock mini, Missing, OK)",
       value=False,
-      help="Uncheck to pull all rows without status filtering.",
   )
   batch_size = st.number_input(
       "Rows per API Call (count)",
       min_value=25,
-      max_value=10000,
-      value=2000,
-      step=500,
+      max_value=5000,
+      value=500,
+      step=100,
   )
   delay_sec = st.slider(
-      "Delay between calls (sec)",
-      0.1,
-      2.0,
-      0.3,
-      help="Prevents server overload",
+      "Delay between calls (sec)", 0.1, 2.0, 0.3
   )
   force_refresh = st.button("Fetch Fresh Data from Portal", type="primary")
 
 
 def fetch_all_materials(
-    url, token, country_name, use_status_filter, page_size, delay
+    url,
+    origin,
+    token,
+    extra_key,
+    extra_val,
+    country_name,
+    use_status_filter,
+    page_size,
+    delay,
 ):
   headers = {
       "Authorization": f"Bearer {token.strip()}",
       "Accept": "application/json, text/plain, */*",
       "Content-Type": "application/json",
+      "Origin": origin.strip().rstrip("/"),
+      "Referer": f"{origin.strip().rstrip('/')}/",
+      "User-Agent": (
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+          "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      ),
   }
+
+  if extra_key.strip() and extra_val.strip():
+    headers[extra_key.strip()] = extra_val.strip()
 
   filters = []
   if use_status_filter:
@@ -60,7 +83,7 @@ def fetch_all_materials(
 
   all_records = []
   offset = 0
-  estimated_total = 261770  # Used for progress bar estimation
+  estimated_total = 261770
 
   progress_bar = st.progress(0)
   status_text = st.empty()
@@ -78,10 +101,15 @@ def fetch_all_materials(
     }
 
     response = requests.post(url, headers=headers, json=payload, timeout=60)
-    response.raise_for_status()
+
+    if not response.ok:
+      raise requests.exceptions.HTTPError(
+          f"{response.status_code} {response.reason} | Server Response: {response.text}",
+          response=response,
+      )
+
     data = response.json()
 
-    # The Preview tab shows the response is a direct JSON list of objects
     if isinstance(data, list):
       items = data
     elif isinstance(data, dict):
@@ -94,14 +122,12 @@ def fetch_all_materials(
 
     all_records.extend(items)
 
-    # Update Streamlit UI progress
     progress = min(len(all_records) / max(estimated_total, 1), 0.99)
     progress_bar.progress(progress)
     status_text.text(
         f"Fetched {len(all_records):,} rows (Offset: {offset:,})..."
     )
 
-    # Stop when the server returns fewer rows than requested (final page reached)
     if len(items) < page_size:
       break
 
@@ -121,19 +147,16 @@ if force_refresh:
     try:
       df = fetch_all_materials(
           api_url,
+          origin_url,
           auth_token,
+          extra_header_name,
+          extra_header_val,
           country,
           apply_default_filter,
           batch_size,
           delay_sec,
       )
       df.to_parquet(CACHE_FILE, index=False)
-    except requests.exceptions.HTTPError as http_err:
-      st.error(
-          f"HTTP Error: {http_err}\n\n"
-          "**Tip:** If you see 401 or 403, grab a fresh Bearer token from DevTools "
-          "or lower 'Rows per API Call' (e.g., to 500 or 1000) in case the server caps page size."
-      )
     except Exception as e:
       st.error(f"Error fetching data: {e}")
 
@@ -144,7 +167,6 @@ if os.path.exists(CACHE_FILE):
       f"Loaded **{len(df):,}** rows from local cache (`{CACHE_FILE}`)."
   )
 
-  # Quick Filter Example
   search_term = st.text_input("Filter by Material Number or Description:", "")
   if search_term:
     mask = (
