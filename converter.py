@@ -31,7 +31,7 @@ with st.sidebar:
   )
   country = st.text_input("Country", value="Angola")
   #apply_default_filter = st.checkbox(
-      "Filter by Availability Status (At stock mini, Missing, OK)",
+      #"Filter by Availability Status (At stock mini, Missing, OK)",
       #value=False,
   )
   batch_size = st.number_input(
