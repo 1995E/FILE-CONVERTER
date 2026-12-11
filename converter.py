@@ -30,10 +30,7 @@ with st.sidebar:
       "Extra Header Value (Optional)", type="password"
   )
   country = st.text_input("Country", value="Angola")
-  #apply_default_filter = st.checkbox(
-      #"Filter by Availability Status (At stock mini, Missing, OK)",
-      #value=False,
-  )
+  
   batch_size = st.number_input(
       "Rows per API Call (count)",
       min_value=25,
@@ -44,7 +41,7 @@ with st.sidebar:
   max_pages = st.number_input(
       "Max Pages to Load (0 = All pages)",
       min_value=0,
-      max_value=10000,
+      max_value=300000,
       value=5,
       step=1,
       help="Set to 0 to download everything, or set a page limit for quick testing.",
