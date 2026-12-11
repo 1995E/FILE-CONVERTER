@@ -24,7 +24,7 @@ with st.sidebar:
   )
   extra_header_name = st.text_input(
       "Extra Header Name (Optional)",
-      placeholder="e.g., Ocp-Apim-Subscription-Key",
+      placeholder="e.g., Ocp-Apim-Subscription-Key", 
   )
   extra_header_val = st.text_input(
       "Extra Header Value (Optional)", type="password"
